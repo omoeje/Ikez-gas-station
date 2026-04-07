@@ -1,0 +1,5 @@
+{
+  "name": "Gas Station Record Manager",
+  "description": "A comprehensive record management system for gas filling stations, featuring sales tracking, inventory management, and admin controls.",
+  "requestFramePermissions": []
+}
