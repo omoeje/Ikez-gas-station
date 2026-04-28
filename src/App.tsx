@@ -58,6 +58,7 @@ export default function App() {
   const [message, setMessage] = useState<{ text: string, type: 'success' | 'error' } | null>(null);
   const [saleQuantity, setSaleQuantity] = useState<string>('');
   const [historySearch, setHistorySearch] = useState('');
+  const [historySearch, setHistorySearch] = useState('');
 
   const authFetch = useCallback(async (url: string, options: any = {}) => {
     if (!token) {
@@ -229,6 +230,29 @@ export default function App() {
       }
     } catch (err) {
       setMessage({ text: 'Failed to update price', type: 'error' });
+    }
+  };
+
+  const handleUpdateThreshold = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setMessage(null);
+    const formData = new FormData(e.currentTarget);
+    const threshold = parseFloat(formData.get('threshold') as string);
+    try {
+      const res = await authFetch('/api/admin/threshold', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ threshold })
+      });
+      if (res.ok) {
+        setMessage({ text: 'Stock threshold updated successfully', type: 'success' });
+        fetchConfig();
+      } else {
+        const data = await res.json();
+        setMessage({ text: data.error || 'Failed to update threshold', type: 'error' });
+      }
+    } catch (err) {
+      setMessage({ text: 'Failed to update threshold', type: 'error' });
     }
   };
 
