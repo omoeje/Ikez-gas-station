@@ -57,9 +57,28 @@ try {
 }
 
 const ENV_JWT_SECRET = process.env.JWT_SECRET;
+const IS_PROD = process.env.NODE_ENV === 'production';
 
-if (!ENV_JWT_SECRET && process.env.NODE_ENV === 'production') {
-  throw new Error('CRITICAL: JWT_SECRET environment variable is required in production.');
+// Debug check for the secret
+if (ENV_JWT_SECRET) {
+  console.log(`JWT_SECRET found (length: ${ENV_JWT_SECRET.length})`);
+} else {
+  console.log('JWT_SECRET is MISSING in environment variables');
+}
+
+if (IS_PROD && (!ENV_JWT_SECRET || ENV_JWT_SECRET.trim() === '')) {
+  console.error('❌ FATAL ERROR: JWT_SECRET environment variable is missing or empty in production!');
+  console.error('To fix this on Railway:');
+  console.error('1. Go to your Railway Project -> Service (Ikez GAS Station)');
+  console.error('2. Click on the "Variables" tab');
+  console.error('3. Add JWT_SECRET = some_random_long_string');
+  console.error('4. Make sure there are no spaces around the name or value');
+  console.error('5. Click "Redeploy" if it doesnt happen automatically');
+  throw new Error('CRITICAL: JWT_SECRET needed for operation. Set it in Railway Variables.');
+}
+
+if (!ENV_JWT_SECRET) {
+  console.warn('⚠️ WARNING: JWT_SECRET is not set. Using insecure default for development.');
 }
 
 const JWT_SECRET = ENV_JWT_SECRET || 'insecure-dev-key';
