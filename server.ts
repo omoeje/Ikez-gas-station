@@ -338,15 +338,6 @@ async function startServer() {
     res.json({ success: true });
   });
 
-  app.post('/api/admin/threshold', authenticateToken, authorizeRole(['admin', 'super_admin']), (req, res) => {
-    const { threshold } = req.body;
-    if (typeof threshold !== 'number' || threshold < 0) {
-      return res.status(400).json({ error: 'Invalid threshold. Must be a non-negative number.' });
-    }
-    db.prepare('UPDATE inventory SET min_threshold = ? WHERE id = 1').run(threshold);
-    res.json({ success: true });
-  });
-
   app.post('/api/admin/supply', authenticateToken, authorizeRole(['admin', 'super_admin']), (req: any, res: any) => {
     const { quantityKg } = req.body;
     const userId = req.user.id;
